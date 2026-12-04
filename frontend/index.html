@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Match – Find Your Perfect Colour Combination</title>
+<meta name="description" content="Colour Match is a chatbot that suggests matching bottoms, shoes and accessories for the clothes you already own.">
+<link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="home-top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/static/img/logo.svg" alt="">Colour Match</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <ul id="menu">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="btn small" href="/chat">Start Chatting</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="home">
+    <div class="wrap">
+      <div>
+        <h1>Find Your Perfect Colour Combination</h1>
+        <p>Tell the Colour Match chatbot about a shirt, kurta or pair of jeans you already own. It suggests matching bottoms, shoes and accessories, shows the colour palette, and explains why the colours work together.</p>
+        <div class="actions">
+          <a class="btn" href="/chat">Start Chatting</a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+      </div>
+      <div class="fan" role="img" aria-label="A fan of colour swatches: navy shirt, beige chinos, brown loafers and a silver watch">
+        <div class="sw" style="background:#1F2A4F;color:#fff">Navy shirt<small>#1F2A4F</small></div>
+        <div class="sw" style="background:#D8C3A5;color:#2B2A2E">Beige chinos<small>#D8C3A5</small></div>
+        <div class="sw" style="background:#7B4B2A;color:#fff">Brown loafers<small>#7B4B2A</small></div>
+        <div class="sw" style="background:#BFC3C9;color:#2B2A2E">Silver watch<small>#BFC3C9</small></div>
+        <span class="pin"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>Three steps from a single garment to a finished look.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Describe one piece</h3><p>Type what you own, for example “navy blue shirt” or “black jeans for a party”.</p></li>
+        <li><h3>Get a complete look</h3><p>The chatbot returns a colour palette plus bottoms, shoes and accessories, with a short explanation of the colour match.</p></li>
+        <li><h3>Refine in conversation</h3><p>Ask for “brown shoes instead”, “make it formal” or “what about winter?”. The chatbot remembers your outfit.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Features</h2>
+        <p>Everything in the prototype works without an account, a database or an API key.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature" style="--bar:#6B1A32"><h3>Colour palette preview</h3><p>See your piece and the suggested colours side by side, with names and hex codes.</p></article>
+        <article class="feature" style="--bar:#D9C5A6"><h3>Bottoms, shoes and accessories</h3><p>Two options for each part of the outfit, so you are never stuck with a single idea.</p></article>
+        <article class="feature" style="--bar:#2B2A2E"><h3>Occasion aware</h3><p>Casual, formal and party looks change the cuts and footwear, not only the colours.</p></article>
+        <article class="feature" style="--bar:#8A5A3C"><h3>Season aware</h3><p>Summer favours light fabrics and sunglasses. Winter adds wool, boots and scarves.</p></article>
+        <article class="feature" style="--bar:#A8576B"><h3>Remembers the conversation</h3><p>Follow-up messages build on your last outfit, and the chat panel shows what it remembers.</p></article>
+        <article class="feature" style="--bar:#C9A227"><h3>Works offline</h3><p>A built-in rule engine gives real recommendations with no internet connection or API key.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap">
+      <div>
+        <h2>About Colour Match</h2>
+        <p>Colour Match is a university project that turns basic colour theory into a chatbot. Each suggestion uses a named relationship, such as complementary, analogous or neutral contrast, so you learn why the colours work and not only what to wear.</p>
+        <p>This version is the working prototype. Accounts, saved wardrobes and photo recognition are planned for later development.</p>
+      </div>
+      <ul class="stack" aria-label="Technology used">
+        <li>Backend<span>Python, FastAPI, Uvicorn</span></li>
+        <li>Validation<span>Pydantic</span></li>
+        <li>Recommendations<span>Rule-based colour engine</span></li>
+        <li>Frontend<span>HTML, CSS, JavaScript</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div>
+        <h2>Questions or feedback?</h2>
+        <p>Send a message about the project, or try the chatbot straight away.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="mailto:hello@colourmatch.example?subject=Colour%20Match%20feedback">Email the team</a>
+        <a class="btn ghost" href="/chat">Start Chatting</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Colour Match. University prototype.</span>
+    <nav aria-label="Footer"><a href="#home">Home</a><a href="#about">About</a><a href="#features">Features</a><a href="#contact">Contact</a><a href="/docs">API docs</a></nav>
+  </div>
+</footer>
+<script src="/static/js/main.js"></script>
+</body>
+</html>
