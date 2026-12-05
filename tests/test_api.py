@@ -13,7 +13,9 @@ SAMPLE_AI_JSON = ('{"type":"recommendation","item":"shirt","color":"maroon","pal
 def test_home_page_loads(client):
     r = client.get('/')
     assert r.status_code == 200 and 'text/html' in r.headers['content-type']
-    assert 'Find Your Perfect Colour Combination' in r.text and 'href="/chat"' in r.text
+    heading = re.search(r'<h1>(.*?)</h1>', r.text)
+    assert heading and re.sub(r'<[^>]+>', '', heading[1]) == 'Find Your Perfect Colour Combination'
+    assert 'href="/chat"' in r.text
     for section in ('id="home"', 'id="about"', 'id="features"', 'id="contact"', 'id="how"'):
         assert section in r.text
 
