@@ -1,4 +1,4 @@
-// Colour Match chatbot page.
+// SmartStyle chatbot page.
 // Sends messages to POST /api/chat with fetch() and draws the answer. The page never reloads.
 const API = '/api/chat';
 const TIMEOUT_MS = 15000;
@@ -65,6 +65,9 @@ function syncContext(c) {                              // fill the side panel an
 }
 function setBusy(v) {
   busy = v; sendBtn.disabled = v; input.disabled = v;
+  $('newChat').disabled = v;
+  Object.values(selects).forEach(select => { select.disabled = v; });
+  $('chat-status').textContent = v ? 'SmartStyle is preparing a reply.' : '';
   chips.querySelectorAll('button').forEach(b => b.disabled = v);
   if (!v) input.focus();
 }
@@ -91,7 +94,7 @@ async function send(text) {
   if (!text) { input.focus(); return; }                // empty messages are never sent
   setBusy(true);
   bubble('user', text); input.value = '';
-  const typing = el('div', 'typing'); typing.setAttribute('aria-label', 'Colour Match is typing');
+  const typing = el('div', 'typing'); typing.setAttribute('aria-hidden', 'true');
   typing.append(el('i'), el('i'), el('i')); feed.appendChild(typing); scrollDown();
   try {
     const data = await post(API, { message: text, session_id: sessionId,
@@ -104,17 +107,18 @@ async function send(text) {
   } catch (err) {
     typing.remove();
     bubble('bot error', err.message);
+    input.value = text;
   } finally { setBusy(false); }
 }
 
 function welcome() {
   feed.replaceChildren();
-  bubble('bot', 'Hello! I am Colour Match. Tell me one garment and its colour, for example "navy blue shirt", and I will suggest bottoms, shoes and accessories. You can also set an occasion and season on the left.');
+  bubble('bot', 'What are you styling? Try “navy blue shirt” and I’ll suggest pieces and colours to go with it.');
   syncContext({}); showChips(START_CHIPS);
 }
 
 async function newChat() {
-  if (busy) return;
+  if (busy || !window.confirm('Start a new chat and clear this conversation?')) return;
   const old = sessionId;
   sessionId = makeId();
   welcome();
@@ -129,4 +133,5 @@ $('newChat').addEventListener('click', newChat);
 selects.occasion.addEventListener('change', () => { if (selects.occasion.value && $('mItem').textContent !== 'Not set yet') send('Make it ' + selects.occasion.value); });
 selects.season.addEventListener('change', () => { if (selects.season.value && $('mItem').textContent !== 'Not set yet') send('What about ' + selects.season.value + '?'); });
 welcome();
-input.focus();
+const starterPiece = new URLSearchParams(location.search).get('piece');
+if (starterPiece) input.value = starterPiece.trim().slice(0, input.maxLength);

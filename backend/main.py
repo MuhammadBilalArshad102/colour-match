@@ -95,6 +95,11 @@ def chat_page():
     return FileResponse(FRONTEND_DIR / 'chat.html')
 
 
+@app.get('/intro', summary='SmartStyle intro', response_class=FileResponse)
+def intro_page():
+    return FileResponse(FRONTEND_DIR / 'intro.html')
+
+
 # ----------------------------- API -----------------------------
 @app.get('/api/health', response_model=HealthResponse, summary='Backend status')
 def health():

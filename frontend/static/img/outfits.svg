@@ -1,0 +1,69 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="checks" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 5h12M5 0v12" stroke="#a65679" stroke-width="3" opacity=".35"/>
+    </pattern>
+    <symbol id="blouse" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M43 14 25 19C16 22 12 37 8 48l23 10 6-9-4 48c15 8 39 8 54 0l-4-48 6 9 23-10c-4-11-8-26-17-29l-18-5c-6 13-28 13-34 0Z" fill="#f5b9ce"/>
+        <path d="M43 14c1 18 9 23 17 16l-6-9m23-7c-1 18-9 23-17 16l6-9M60 34v61M12 45l20 9m56 0 20-9" fill="none"/>
+        <path d="M65 43h.1m0 12h.1m0 12h.1m0 12h.1"/>
+      </g>
+    </symbol>
+    <symbol id="skirt" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M37 24h46l22 73c-27 11-63 11-90 0Z" fill="#efd0e1"/>
+        <path d="M37 24h46l22 73c-27 11-63 11-90 0Z" fill="url(#checks)"/>
+        <path d="M36 24h48v10H36Z" fill="#ba779e"/>
+        <path d="m45 34-8 65m26-65v68m11-68 9 65" fill="none" opacity=".55"/>
+      </g>
+    </symbol>
+    <symbol id="dress" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round">
+        <path d="m38 15 11-3c0 20 22 20 22 0l11 3-3 31 22 50c-24 13-58 13-82 0l22-50Z" fill="#c9b8ee"/>
+        <path d="M41 46h38v9H41Z" fill="#886ca8"/>
+        <path d="M52 56 43 97m24-41 9 41" fill="none"/>
+        <path d="M60 51c-14-16-21 1 0 2 21-1 14-18 0-2l-8 12m8-10 8 10" fill="#f7cddd"/>
+      </g>
+    </symbol>
+    <symbol id="trousers" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M32 16h56l7 86H68l-8-59-8 59H25Z" fill="#a5b8ca"/>
+        <path d="M32 24h56M60 24v19M46 27c0 10-6 13-15 13m43-13c0 10 6 13 15 13M27 95h26m14 0h27" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="bag" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M43 45V32c0-23 34-23 34 0v13" fill="none"/>
+        <path d="M26 42h68l7 55H19Z" fill="#e7ad87"/>
+        <path d="M26 42h68l-10 24H36Z" fill="#f1c5a9"/>
+        <rect x="55" y="61" width="10" height="10" rx="2" fill="#fff5c7"/>
+      </g>
+    </symbol>
+    <symbol id="shoes" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M20 61c18 3 19-5 22-19l17 4v25H15c-6-4-1-9 5-10Zm51 16c18 3 19-5 22-19l17 4v25H66c-6-4-1-9 5-10Z" fill="#c984a8"/>
+        <path d="M15 67h44m7 16h44M28 61l5 5m46 11 5 5" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="jacket" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round">
+        <path d="m42 15-21 9L9 84l19 5 9-37v47h46V52l9 37 19-5-12-60-21-9Z" fill="#94a88c"/>
+        <path d="m42 15 18 14 18-14-3 25-15-11-15 11Zm18 14v70M38 53h16v11H38m28-11h16v11H66M15 75l15 4m60 0 15-4" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="tee" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round">
+        <path d="m42 23-19 6L8 51l22 14 8-11v44h44V54l8 11 22-14-15-22-19-6Z" fill="#f2d8a8"/>
+        <path d="M42 23c3 18 33 18 36 0M13 45l20 13m54 0 20-13M38 91h44" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="sneakers" viewBox="0 0 120 120">
+      <g stroke="#34463f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 67c12-2 26-14 32-28l19 9 2 15 23 10c10 4 13 11 10 18H13c-6-9-3-20 4-24Z" fill="#fff5e2"/>
+        <path d="M12 83h92M43 53l16 6m-23 1 16 6m-23 0 15 6" fill="none"/>
+        <path d="m68 66 14 6-9 7H56Z" fill="#c08b61"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
