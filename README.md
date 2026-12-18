@@ -196,4 +196,4 @@ shopping links / payments · deployment, HTTPS and monitoring.
 * **Memory:** sessions live in the server's memory and disappear on restart. That is intentional for the prototype (no database yet). The oldest of 500 sessions is dropped.
 * **Contact section:** the "Email the team" button uses the placeholder `hello@colourmatch.example`. Change it in `frontend/index.html` before presenting.
 * **Fonts:** the pages load Fraunces and Figtree from Google Fonts. Offline, they fall back to Georgia and the system font, and everything still works.
-* **Viva preparation:** see `docs/VIVA_QA.md`.
+
