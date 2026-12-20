@@ -1,7 +1,11 @@
 """Chatbot service: the layer between the API routes and the recommendation engine.
 
   main.py (routes)  ->  ChatbotService  ->  engine.py (offline rules)
-                                        ->  Claude API (optional, only if ANTHROPIC_API_KEY is set)
+                                        ->  Gemini API  (optional, free tier, only if GEMINI_API_KEY is set)
+                                        ->  Claude API  (optional, only if ANTHROPIC_API_KEY is set)
+
+If the AI is not configured, or any AI call fails (rate limit, timeout, bad JSON), the offline engine answers instead,
+so the chatbot always replies.
 
 It also stores the conversation of every session in memory (no database needed for the prototype).
 """
@@ -19,8 +23,10 @@ from ..schemas import ChatRequest, ChatResponse, ConversationContext
 
 log = logging.getLogger('colourmatch')
 PROMPT_FILE = Path(__file__).resolve().parent.parent / 'prompt.txt'
-MODEL = os.environ.get('MODEL', 'claude-sonnet-5-5')
-LLM_TIMEOUT_S, MAX_HISTORY = 8.0, 8
+MODEL = os.environ.get('MODEL', 'claude-sonnet-5-5')                    # Claude model (only used with ANTHROPIC_API_KEY)
+DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'                               # override with the GEMINI_MODEL environment variable
+GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+LLM_TIMEOUT_S, GEMINI_TIMEOUT_S, MAX_HISTORY = 8.0, 20.0, 8
 HEX_RX = re.compile(r'^#[0-9A-Fa-f]{6}$')
 LABELS = ['Top', 'Bottom', 'Shoes', 'Extras']
 
@@ -58,7 +64,14 @@ class ChatbotService:
 
     @staticmethod
     def ai_enabled() -> bool:
-        return bool(os.environ.get('ANTHROPIC_API_KEY'))
+        return bool(os.environ.get('GEMINI_API_KEY') or os.environ.get('ANTHROPIC_API_KEY'))
+
+    @staticmethod
+    def ai_provider() -> str:
+        """'gemini' wins if both keys are set (it is the free one)."""
+        if os.environ.get('GEMINI_API_KEY'):
+            return 'gemini'
+        return 'claude' if os.environ.get('ANTHROPIC_API_KEY') else 'none'
 
     # ------------------------------------------------------------------ main entry
     def handle(self, req: ChatRequest) -> ChatResponse:
@@ -83,7 +96,6 @@ class ChatbotService:
 
     # ------------------------------------------------------------------ optional AI mode
     def _ask_llm(self, message: str, session: Session, prefs: dict) -> dict:
-        import anthropic                                              # imported here so offline mode never needs it
         session.history.append({'role': 'user', 'content': message})
         msgs = session.history[-MAX_HISTORY:]
         while msgs and msgs[0]['role'] != 'user':
@@ -91,22 +103,49 @@ class ChatbotService:
         system = PROMPT_FILE.read_text(encoding='utf-8') + (
             f"\nUser choices (blank = not chosen): occasion={prefs['occasion'] or session.ctx.occasion}, "
             f"season={prefs['season'] or session.ctx.season}, gender={prefs['gender'] or session.ctx.gender}.")
-        client = anthropic.Anthropic(timeout=LLM_TIMEOUT_S, max_retries=0)   # key is read from ANTHROPIC_API_KEY
-        for attempt in (1, 2):                                        # one retry
-            try:
-                raw = client.messages.create(model=MODEL, max_tokens=600, system=system, messages=msgs).content[0].text
-                break
-            except anthropic.APIError:
-                if attempt == 2:
-                    session.history.pop()
-                    raise
         try:
+            raw = self._call_gemini(system, msgs) if self.ai_provider() == 'gemini' else self._call_claude(system, msgs)
             data = parse_llm_reply(raw)
         except Exception:
             session.history.pop()
             raise
         session.history.append({'role': 'assistant', 'content': raw})
         return llm_to_reply(data, session.ctx)
+
+    @staticmethod
+    def _call_gemini(system: str, msgs: list) -> str:
+        import httpx                                                  # imported here so offline mode never needs it
+        url = GEMINI_URL.format(model=os.environ.get('GEMINI_MODEL', DEFAULT_GEMINI_MODEL))
+        body = {
+            'systemInstruction': {'parts': [{'text': system}]},
+            'contents': [{'role': 'user' if m['role'] == 'user' else 'model', 'parts': [{'text': m['content']}]} for m in msgs],
+            'generationConfig': {'responseMimeType': 'application/json', 'maxOutputTokens': 2048, 'temperature': 0.7},
+        }
+        headers = {'x-goog-api-key': os.environ['GEMINI_API_KEY']}    # key is sent in a header, never put in the URL or logged
+        for attempt in (1, 2):                                        # one retry, only for timeouts and server errors
+            try:
+                r = httpx.post(url, json=body, headers=headers, timeout=GEMINI_TIMEOUT_S)
+                if r.status_code >= 500 and attempt == 1:
+                    continue
+                r.raise_for_status()
+                parts = r.json()['candidates'][0]['content']['parts']
+                return ''.join(p.get('text', '') for p in parts)
+            except httpx.TransportError:
+                if attempt == 2:
+                    raise
+        raise RuntimeError('Gemini call failed')
+
+    @staticmethod
+    def _call_claude(system: str, msgs: list) -> str:
+        import anthropic                                              # imported here so offline mode never needs it
+        client = anthropic.Anthropic(timeout=LLM_TIMEOUT_S, max_retries=0)   # key is read from ANTHROPIC_API_KEY
+        for attempt in (1, 2):                                        # one retry
+            try:
+                return client.messages.create(model=MODEL, max_tokens=600, system=system, messages=msgs).content[0].text
+            except anthropic.APIError:
+                if attempt == 2:
+                    raise
+        raise RuntimeError('Claude call failed')
 
 
 def parse_llm_reply(raw: str) -> dict:
