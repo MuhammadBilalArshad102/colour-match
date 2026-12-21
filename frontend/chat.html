@@ -9,29 +9,25 @@
 <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body class="chat-page">
-<a class="skip" href="#conversation">Skip to chat</a><header class="chat-head">
+<a class="skip" href="#conversation">Skip to chat</a>
+<header class="chat-head">
   <div class="wrap">
     <a class="brand" href="/">SmartStyle</a>
     <div class="tools">
+      <span class="mode-pill" id="modePill" hidden><i aria-hidden="true"></i><span id="modeText"></span></span>
       <a class="btn ghost small" href="/">Home</a>
-      <button class="btn small" id="newChat" type="button">New Chat</button>
+      <button class="btn small" id="newChat" type="button">New chat</button>
     </div>
   </div>
 </header>
 
 <div class="shell wrap">
   <aside class="side" aria-label="Preferences">
-    <div class="box">
-      <h2>Preferences</h2>
-      <div class="prefs">
-        <label class="field">Occasion
-          <select id="occasion"><option value="">Any</option><option value="casual">Casual</option><option value="formal">Formal</option><option value="party">Party</option></select></label>
-        <label class="field">Season
-          <select id="season"><option value="">Any</option><option value="summer">Summer</option><option value="winter">Winter</option></select></label>
-        <label class="field">Style
-          <select id="gender"><option value="">Any</option><option value="men">Menswear</option><option value="women">Womenswear</option></select></label>
-      </div>
-    </div>
+    <details class="box prefs-box" id="prefsBox" open>
+      <summary><h2>Preferences</h2></summary>
+      <div class="prefs" id="prefs"></div>
+      <p class="hint">All optional. Change them any time and I’ll update your outfit.</p>
+    </details>
     <div class="box remember">
       <h2>What I remember</h2>
       <ul class="mem">
@@ -42,15 +38,22 @@
     </div>
   </aside>
 
-  <main class="panel" id="conversation" tabindex="-1"><h1 class="chat-title"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/static/img/outfits.svg#jacket"></use></svg>Outfit chat</h1><div id="chat-status" class="sr-only" role="status"></div>
+  <main class="panel" id="conversation" tabindex="-1">
+    <h1 class="chat-title"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/static/img/outfits.svg#jacket"></use></svg>Outfit chat</h1>
+    <div class="now-bar" id="nowBar" hidden></div>
+    <div id="chat-status" class="sr-only" role="status"></div>
     <div id="feed" tabindex="0" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="chips" id="chips" aria-label="Suggested messages"></div>
     <form class="composer" id="composer" autocomplete="off">
-      <input id="input" type="text" maxlength="300" placeholder="Describe a garment, e.g. navy blue shirt" aria-label="Your message">
-      <button class="btn" id="send" type="submit">Send</button>
+      <div class="input-wrap">
+        <input id="input" type="text" maxlength="300" placeholder="Describe a garment, e.g. navy blue shirt" aria-label="Your message" enterkeyhint="send">
+        <span class="count" id="count" aria-hidden="true"></span>
+      </div>
+      <button class="btn" id="send" type="submit" disabled>Send</button>
     </form>
   </main>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/static/js/chat.js"></script>
 </body>
 </html>

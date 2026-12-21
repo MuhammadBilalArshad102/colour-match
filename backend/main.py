@@ -15,6 +15,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+# Load GEMINI_API_KEY / ANTHROPIC_API_KEY from the .env file in the project root (if it exists).
+# This must run BEFORE the chatbot service is created, because the service reads os.environ.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent.parent / '.env')
+except ImportError:                                           # python-dotenv missing: real environment variables still work
+    pass
+
 from .schemas import ChatRequest, ChatResponse, ErrorResponse, HealthResponse, ResetRequest, ResetResponse
 from .services.chatbot_service import ChatbotService
 
@@ -104,7 +112,8 @@ def intro_page():
 @app.get('/api/health', response_model=HealthResponse, summary='Backend status')
 def health():
     return HealthResponse(status='ok', service='Colour Match', version=VERSION,
-                          mode='ai' if chatbot.ai_enabled() else 'offline', active_sessions=len(chatbot.store))
+                          mode='ai' if chatbot.ai_enabled() else 'offline', provider=chatbot.ai_provider(),
+                          active_sessions=len(chatbot.store))
 
 
 @app.post('/api/chat', response_model=ChatResponse, response_model_exclude_none=True,

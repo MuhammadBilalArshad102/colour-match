@@ -2,7 +2,7 @@
 from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
-MAX_MESSAGE_LENGTH = 300
+MAX_MESSAGE_LENGTH = 800
 ALLOWED = {'occasion': {'', 'casual', 'formal', 'party'}, 'season': {'', 'summer', 'winter'}, 'gender': {'', 'men', 'women'}}
 
 
@@ -59,6 +59,21 @@ class Recommendations(BaseModel):
     why: str = ''                         # explanation of the colour combination
 
 
+class Piece(BaseModel):
+    slot: str           # 'Top', 'Bottom', 'Shoes', 'Bag' ...
+    item: str           # 'navy oxford shirt'
+    colour: str         # 'navy'
+    hex: str            # '#RRGGBB'
+
+
+class Look(BaseModel):
+    """One complete outfit idea from the AI assistant."""
+    title: str
+    pieces: List[Piece]
+    why: str = ''
+    relation: str = ''
+
+
 class ConversationContext(BaseModel):
     """What the bot currently remembers - shown to the user in the 'What I remember' panel."""
     item: Optional[str] = None
@@ -75,6 +90,7 @@ class ChatResponse(BaseModel):
     response: str
     recommendations: Optional[Recommendations] = None
     palette: List[PaletteColour] = []
+    looks: List[Look] = []                # AI mode: 1-3 outfit ideas
     context: ConversationContext
     suggestions: List[str] = []
     mode: Literal['offline', 'ai', 'offline-fallback'] = 'offline'
@@ -90,6 +106,7 @@ class HealthResponse(BaseModel):
     service: str
     version: str
     mode: str
+    provider: str = 'none'      # 'gemini', 'claude' or 'none'
     active_sessions: int
 
 

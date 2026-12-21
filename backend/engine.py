@@ -68,9 +68,9 @@ SEA_NOTE = {'summer': 'Light, breathable fabrics keep you cool.', 'winter': 'Hea
 # Word lists: every clothing word belongs to exactly one "kind".
 WORDS = {
     'top': ['t-shirt', 'tshirt', 'shirt', 'kurta', 'kurti', 'kameez', 'jacket', 'hoodie', 'sweater', 'sweatshirt', 'top',
-            'blazer', 'coat', 'polo', 'cardigan', 'blouse', 'waistcoat'],
+            'blazer', 'overcoat', 'coat', 'polo', 'cardigan', 'blouse', 'waistcoat'],
     'bottom': ['pants', 'pant', 'trousers', 'jeans', 'chinos', 'skirt', 'shorts', 'shalwar', 'leggings', 'joggers'],
-    'dress': ['dress', 'gown', 'abaya', 'saree', 'sari'],
+    'dress': ['dress', 'gown', 'abaya', 'saree', 'sari', 'lehenga', 'lehnga', 'lehanga', 'sharara', 'gharara', 'frock'],
     'footwear': ['shoes', 'shoe', 'footwear', 'sneakers', 'boots', 'loafers', 'heels', 'sandals', 'flats'],
     'accessories': ['accessories', 'accessory', 'watch', 'belt', 'bag', 'scarf', 'jewellery', 'jewelry', 'sunglasses'],
 }
@@ -78,10 +78,16 @@ KIND_OF = {w: kind for kind, words in WORDS.items() for w in words}
 PARTNER = {'top': ('bottoms', 'Bottom'), 'bottom': ('tops', 'Top'), 'dress': ('layers', 'Layer')}  # (response key, label)
 
 OCCASIONS = {'formal': r'formal|office|interview|meeting|business|professional',
-             'party': r'party|dinner|date night|night out|club|celebration|wedding|eid|evening',
+             'party': r'party|dinner|date night|night out|club|celebration|wedding|walima|mehndi|barat|baraat|shaadi|eid|evening',
              'casual': r'casual|everyday|daily|college|university|campus|weekend|relaxed'}
 SEASONS = {'summer': r'summer|hot|sunny', 'winter': r'winter|cold|chilly|snowy'}
 GENDERS = {'women': r"women|woman|womens|women's|girl|female|ladies|womenswear", 'men': r"men|man|mens|men's|boy|male|menswear"}
+
+ETHNIC = {'saree', 'sari', 'lehenga', 'lehnga', 'lehanga', 'sharara', 'gharara'}   # festive pieces get festive advice
+COMPANION_RX = re.compile(r'\b(husband|hubby|fiance|wife)\b')
+MATCH_RX = re.compile(r'\b(wear|match|matching|coordinate)\b')
+EVENT_RX = re.compile(r'\b(walima|mehndi|barat|baraat|shaadi|wedding|eid)\b')
+ASK_WEAR_RX = re.compile(r'\bwhat (should|can|do) i wear\b')
 
 def _alt(words):
     """Join words into a regex alternation, longest first so 'navy blue' wins over 'navy'."""
@@ -124,6 +130,7 @@ class Context:
     gender: str = ''
     pending_item: str = ''    # garment the user named but without a colour (we asked for the colour)
     pending_kind: str = ''
+    companion: str = ''       # set while the chat is about what a husband / wife should wear
 
     @property
     def has_piece(self):
@@ -132,7 +139,7 @@ class Context:
     def set_piece(self, colour, item, kind):
         self.colour, self.item, self.kind = colour, item, kind
         self.over, self.last_change, self.alt = {}, '', False
-        self.pending_item = self.pending_kind = ''
+        self.pending_item = self.pending_kind = self.companion = ''
 
     def swap(self, slot, colour):
         """The user changed one part of the outfit (slot = partner | footwear | accessories)."""
@@ -172,8 +179,47 @@ def examples_reply(text, suggestions=None):
     return {'type': 'question', 'text': text, 'recommendations': None, 'palette': [],
             'suggestions': suggestions or ['I have a navy blue shirt', 'Maroon kurta for a party', 'What goes with black jeans?', 'Olive jacket for winter']}
 
+def build_ethnic(ctx, explain=False):
+    """Saree / lehenga / sharara: a blouse or dupatta, festive shoes and jewellery instead of jackets and sneakers."""
+    over, occ = ctx.over, ctx.occasion or 'party'
+    bn = over.get('partner', 'green' if ctx.alt else 'gold')
+    sn, an = over.get('footwear', 'gold'), over.get('accessories', 'gold')
+    piece = 'blouse' if ctx.item in ('saree', 'sari') else 'blouse or dupatta'
+    if ctx.season == 'winter': partner = f'{bn} velvet {piece} and a warm shawl'
+    elif ctx.season == 'summer': partner = f'light {bn} chiffon or organza {piece}'
+    else: partner = f'{bn} {piece}'
+    shoes = f"{sn} {'heels or khussas' if occ != 'casual' else 'flat khussas'}"
+    acc = [f'{an} earrings', 'bangles' if occ != 'casual' else 'a few thin bangles']
+    why = f'{cap(bn)} stands out against {ctx.colour} while {ctx.colour} stays the main colour.'
+    if ctx.season: why += ' ' + SEA_NOTE[ctx.season]
+    text = f'Why this works: {why}' if explain else f'For your {ctx.colour} {ctx.item}, try a {partner} with {shoes}. {why}'
+    palette = [{'label': 'Your piece', 'name': ctx.colour, 'hex': C[ctx.colour][0]}, {'label': 'Layer', 'name': bn, 'hex': hex_of(bn)},
+               {'label': 'Shoes', 'name': sn, 'hex': hex_of(sn)}, {'label': 'Extras', 'name': an, 'hex': hex_of(an)}]
+    return {'type': 'recommendation', 'text': text, 'palette': palette,
+            'suggestions': ['What about winter?' if ctx.season != 'winter' else 'What about summer?', 'Show another option', 'Why does this work?'],
+            'recommendations': {'layers': [cap(partner)], 'shoes': [cap(shoes)], 'accessories': [cap(x) for x in acc],
+                                'relation': 'Festive accent', 'why': why}}
+
+def companion_reply(ctx):
+    """What a husband / wife can wear to coordinate with the user's piece."""
+    colour, party = ctx.colour, (ctx.occasion or 'party') != 'casual'
+    base = 'navy' if colour in ('white', 'beige') else 'ivory'
+    warm = ' with a warm shawl' if ctx.season == 'winter' else ''
+    if ctx.companion == 'wife':
+        outfit = f"an {base} {'festive suit' if party else 'kurta'}" if base == 'ivory' else f"a {base} {'festive suit' if party else 'kurta'}"
+        accent = f'a {colour} dupatta'
+    else:
+        outfit = f"{'an' if base == 'ivory' else 'a'} {base} {'sherwani or kurta with a waistcoat' if party else 'kurta or shirt'}"
+        accent = f"a {colour} pocket square or stole"
+    who = 'wife' if ctx.companion == 'wife' else 'husband'
+    text = (f'To match your {colour} {ctx.item}, your {who} can wear {outfit}{warm}, plus {accent}. '
+            f'The {base} base lets your {colour} stand out, and the small {colour} detail ties you together.')
+    return dict(examples_reply(text, ['What about winter?', 'What shoes suit this?']), type='info')
+
 def build_recommendation(ctx, explain=False, assumed=False):
     """Turn the context into the full outfit answer."""
+    if ctx.item in ETHNIC:
+        return build_ethnic(ctx, explain)
     d, over = C[ctx.colour], ctx.over
     occ, gi = ctx.occasion or 'casual', 1 if ctx.gender == 'women' else 0
     fab = 'lightweight ' if ctx.season == 'summer' else 'wool-blend ' if ctx.season == 'winter' else ''
@@ -248,6 +294,18 @@ def process(text, ctx, prefs=None):
     if more and ctx.has_piece:                               # 'another option' drops manual swaps and flips to the 2nd choice
         ctx.over, ctx.last_change, ctx.alt = {}, '', not ctx.alt
 
+    # husband / wife: coordinate with the user's piece, and keep follow-ups ("what about winter?") on that person
+    who = COMPANION_RX.search(t)
+    asked = bool(who and MATCH_RX.search(t))
+    if asked and anchor: ctx.set_piece(anchor.colour, anchor.word, anchor.kind)
+    if ctx.has_piece and (asked or (ctx.companion and not pairs and not item and (pref_mentioned or more))):
+        if asked: ctx.companion = 'wife' if who.group(1) == 'wife' else 'husband'
+        return companion_reply(ctx)
+    # an event with no garment or colour named: do not restyle an unrelated earlier piece
+    event = EVENT_RX.search(t)
+    if event and ASK_WEAR_RX.search(t) and not colour and not item:
+        return dict(examples_reply(f'For a {event.group(1)}, rich or soft festive shades such as emerald, maroon, peach or ivory with a little gold work well. '
+                                   'Tell me the piece and colour you have in mind and I will build the outfit around it.'), type='info')
     # (a) the user swaps ONE part of the current outfit: "what about beige pants instead?"
     if anchor and ctx.has_piece and cue and {anchor.kind, ctx.kind} == {'top', 'bottom'}:
         ctx.swap('partner', anchor.colour)

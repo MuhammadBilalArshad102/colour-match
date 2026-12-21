@@ -6,6 +6,7 @@ from backend.main import app, chatbot, limiter
 @pytest.fixture(autouse=True)
 def offline_and_fresh(monkeypatch):
     monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)    # tests must work WITHOUT an API key
+    monkeypatch.delenv('GEMINI_API_KEY', raising=False)       # .env is now auto-loaded, so also keep Gemini out of the tests
     limiter.hits.clear()
     chatbot.store._data.clear()                               # every test starts with no sessions
 

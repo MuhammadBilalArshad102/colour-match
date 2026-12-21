@@ -483,3 +483,119 @@ h1, h2, h3 { font-weight: 400; }
     to { opacity: 1; }
   }
 }
+
+/* =====================================================================
+   Chat page v2 - friendlier chat (appended last so it layers on the theme above)
+   ===================================================================== */
+#feed { position: relative; }
+.chat-head .tools { align-items: center; }
+
+/* AI / offline badge */
+.mode-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border: var(--display-border); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.mode-pill[hidden] { display: none; }
+.mode-pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); border: 2px solid var(--ink); }
+.mode-pill.ai i { background: #3fd07c; }
+
+/* preferences: one-tap pills */
+.prefs-box summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.prefs-box summary::-webkit-details-marker { display: none; }
+.prefs-box summary::after { content: '+'; font: 700 22px/1 system-ui, sans-serif; color: var(--ink); }
+.prefs-box[open] summary::after { content: '–'; }
+.prefs-box summary h2 { margin: 0; }
+.prefs-box[open] summary { margin-bottom: 12px; }
+.prefgroup { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.prefgroup legend { font-weight: 700; font-size: 14px; margin-bottom: 6px; padding: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 999px;
+  background: #fff; font-size: 14.5px; font-weight: 600; transition: background .15s, box-shadow .15s; }
+.seg label:hover input:not(:disabled) + span { background: #f0efff; }
+.seg input:checked + span { background: var(--lime); box-shadow: 2px 2px 0 var(--ink); }
+.seg input:focus-visible + span { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+.seg input:disabled + span { opacity: .5; }
+.seg input:disabled { cursor: not-allowed; }
+.hint { font-size: 13.5px; color: var(--mut); line-height: 1.4; }
+
+/* summary line above the chat (small screens only) */
+.now-bar { padding: 8px 22px; background: #f0efff; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.now-bar[hidden] { display: none; }
+@media (min-width: 861px) { .now-bar { display: none !important; } }
+
+/* welcome card with starter buttons */
+.welcome { align-self: stretch; background: var(--paper); border: var(--display-border); border-radius: var(--radius); padding: 22px; box-shadow: 4px 4px 0 var(--ink); }
+.welcome h2 { font-size: clamp(22px, 3vw, 30px); color: var(--ink); margin-bottom: 8px; }
+.welcome p { color: var(--mut); margin-bottom: 16px; max-width: 56ch; }
+.welcome .tip { margin: 16px 0 0; font-size: 14px; }
+.starters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.starter { text-align: left; display: flex; flex-direction: column; gap: 2px; min-height: 64px; padding: 12px 16px; background: #fff; color: var(--ink);
+  border: var(--display-border); border-radius: 12px; transition: transform .15s, box-shadow .15s, background .15s; }
+.starter small { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--burgundy-d); }
+.starter span { font-weight: 600; }
+.starter:hover:not(:disabled) { background: var(--lime); transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); }
+.starter:disabled { opacity: .5; cursor: not-allowed; }
+
+/* messages */
+.meta { align-self: flex-start; margin: -8px 6px 0; font-size: 12.5px; color: var(--mut); }
+.msg.error { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.typing { align-items: center; }
+.typing .t { margin-left: 6px; font-size: 13.5px; color: var(--mut); }
+
+/* outfit card */
+.look-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.look-head h3 { font-size: 19px; }
+.mini { min-height: 36px; padding: 5px 14px; border: var(--display-border); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 700; }
+.mini:hover { background: var(--lime); }
+.swatch { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.swatch .chip { transition: transform .15s; }
+.swatch:hover .chip { transform: translateY(-3px); }
+.palette { margin-bottom: 6px; }
+.swatch-hint { font-size: 12.5px; color: var(--mut); margin-bottom: 14px; }
+
+/* composer */
+.input-wrap { position: relative; flex: 1; min-width: 0; display: flex; }
+.input-wrap input { width: 100%; padding-right: 64px; }
+.count { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 12.5px; color: var(--mut); pointer-events: none; }
+.count.warn { color: #b42318; font-weight: 700; }
+
+/* toast */
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 999px; text-align: center;
+  background: var(--ink); color: #fff; font-size: 14.5px; font-weight: 600; opacity: 0; pointer-events: none;
+  transform: translate(-50%, 16px); transition: opacity .2s, transform .2s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 860px) {
+  .chat-page .side { flex-direction: column; gap: 10px; overflow: visible; }
+  .chat-page .side .box { flex: none; padding: 12px 14px; }
+  .chat-page .side .box h2 { display: block; margin: 0; font-size: 18px; }
+  .chat-page .side .prefs { display: block; }
+  .now-bar { padding: 8px 14px; }
+  .starters { grid-template-columns: 1fr; }
+  .welcome { padding: 16px; }
+}
+@media (max-width: 520px) {
+  .chat-head .btn.ghost { display: none; }      /* the brand already links home; keeps the badge and New chat on one line */
+  .look-head h3 { font-size: 17px; }
+}
+
+/* compact preference pills so the side panel fits a laptop screen without scrolling */
+.seg { gap: 5px; }
+.seg span { min-height: 34px; padding: 4px 11px; font-size: 13.5px; }
+.prefgroup { margin-bottom: 10px; }
+.prefgroup legend { font-size: 13.5px; margin-bottom: 4px; }
+.prefs-box[open] summary { margin-bottom: 8px; }
+.hint { font-size: 12.5px; }
+@media (max-width: 860px) { .seg span { min-height: 40px; padding: 6px 14px; font-size: 14.5px; } }
+
+/* AI assistant replies: rich text and flexible outfit cards */
+.msg.rich { white-space: normal; max-width: 86%; }
+.msg.rich p { margin: 0 0 .65em; }
+.msg.rich ul, .msg.rich ol { margin: 0 0 .65em; padding-left: 22px; }
+.msg.rich li { margin-bottom: 3px; }
+.msg.rich > :last-child { margin-bottom: 0; }
+.palette.flex { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.pieces { margin: 0 0 10px; padding-left: 20px; font-size: 15px; }
+.pieces li { margin-bottom: 3px; }
+.look-why { font-size: 15px; margin: 0 0 6px; }
+@media (max-width: 860px) { .msg.rich { max-width: 94%; } }

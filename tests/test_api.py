@@ -1,6 +1,7 @@
 """API tests: run the real FastAPI app in memory with TestClient."""
 import re
 from backend.main import app, chatbot, limiter
+from backend.schemas import MAX_MESSAGE_LENGTH
 from backend.services.chatbot_service import ChatbotService, llm_to_reply, parse_llm_reply
 
 SAMPLE_AI_JSON = ('{"type":"recommendation","item":"shirt","color":"maroon","palette":['
@@ -95,7 +96,7 @@ def test_empty_and_blank_messages_are_rejected(client):
 
 
 def test_too_long_message_is_rejected(client):
-    r = client.post('/api/chat', json={'message': 'a' * 301, 'session_id': 'x'})
+    r = client.post('/api/chat', json={'message': 'a' * (MAX_MESSAGE_LENGTH + 1), 'session_id': 'x'})
     assert r.status_code == 422 and 'too long' in r.json()['error']
 
 
